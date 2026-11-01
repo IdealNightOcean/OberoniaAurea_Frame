@@ -10,9 +10,7 @@ namespace OberoniaAurea_Frame;
 /// </summary>
 public class QuestNode_GenerateWorldObjectWithMutiFactions : QuestNode_GenerateInteractiveWorldObject
 {
-    /// <summary>
-    /// 参与派系。
-    /// </summary>
+    /// <summary>参与派系。</summary>
     public SlateRef<IEnumerable<Faction>> participantFactions;
 
     /// <inheritdoc/>

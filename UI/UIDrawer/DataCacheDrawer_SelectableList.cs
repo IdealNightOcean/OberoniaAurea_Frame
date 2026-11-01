@@ -537,12 +537,12 @@ public class DataCacheDrawer_SelectableList<T, U> : UIDrawerBase where T : IData
             RefreshLayoutSize();
         }
 
-        Rect outRect = new(position, outRectSize);
-        Rect viewRect = GetViewRect();
+        Rect listOutRect = new(position, outRectSize);
+        Rect listViewRect = GetViewRect();
 
-        Widgets.BeginScrollView(outRect, ref scrollPosition, viewRect);
+        Widgets.BeginScrollView(listOutRect, ref scrollPosition, listViewRect);
 
-        Rect visibleRect = new(scrollPosition, outRect.size);
+        Rect visibleRect = new(scrollPosition, listOutRect.size);
         EntryDrawInfo entryDrawInfo = new()
         {
             Row = 1,

@@ -20,7 +20,7 @@
 
   <!-- 引用暂未迁移：0Harmony、Assembly-CSharp、NightOcean、UnityEngine.* 等待后续处理 -->
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
-    <OutputPath>Release\</OutputPath>
+    <OutputPath>bin\Debug\</OutputPath>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
@@ -30,12 +30,6 @@
     <!-- 使用Path.GetFullPath求值，避免MSBuild直接解析[]为通配符 -->
     <OutputPath>$([System.IO.Path]::GetFullPath($(RimWorldModAssemblyDir)))</OutputPath>
   </PropertyGroup>
-
-  <ItemGroup>
-    <Compile Remove="Release\**" />
-    <EmbeddedResource Remove="Release\**" />
-    <None Remove="Release\**" />
-  </ItemGroup>
 
   <ItemGroup>
     <Reference Include="0Harmony">
@@ -59,5 +53,7 @@
   <Target Name="CopyNightOceanAssets" AfterTargets="Build">
     <Copy SourceFiles="..\..\NightOcean\bin\Release\NightOcean.dll" DestinationFolder="$(OutputPath)" />
     <Copy SourceFiles="..\..\NightOcean\bin\Release\NightOcean.xml" DestinationFolder="$(OutputPath)" Condition="Exists('..\..\NightOcean\bin\Release\NightOcean.xml')" />
+ 
   </Target>
+	
 </Project>

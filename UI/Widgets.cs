@@ -137,6 +137,42 @@ public static class OAFrame_Widgets
         return Widgets.ButtonInvisible(butRect, doMouseoverSound: doMouseoverSound);
     }
 
+
+    /// <summary>
+    /// 绘制带有文本和图片的按钮，可指定图片的缩放模式。
+    /// </summary>
+    /// <param name="butRect">按钮区域</param>
+    /// <param name="text">按钮文本</param>
+    /// <param name="butTex">按钮图片</param>
+    /// <param name="baseButColor">按钮基础颜色</param>
+    /// <param name="mouseoverButColor">鼠标悬停时按钮颜色</param>
+    /// <param name="baseTextColor">文本基础颜色</param>
+    /// <param name="mouseoverTextColor">鼠标悬停时文本颜色</param>
+    /// <param name="scaleMode">图片缩放模式</param>
+    /// <param name="doMouseoverSound">是否播放悬停音效</param>
+    /// <returns>是否点击</returns>
+    public static bool TextButtonImage(Rect butRect, string text, Texture2D butTex,
+                                             Color baseButColor, Color mouseoverButColor,
+                                             Color baseTextColor, Color mouseoverTextColor,
+                                             ScaleMode scaleMode = ScaleMode.StretchToFill,
+                                             bool doMouseoverSound = true)
+    {
+        Color oriColor = GUI.color;
+        bool isOver = Mouse.IsOver(butRect);
+        GUI.color = isOver ? mouseoverButColor : baseButColor;
+        GUI.DrawTexture(butRect, butTex, scaleMode);
+
+        TextAnchor oriAnchor = Text.Anchor;
+
+        Text.Anchor = TextAnchor.MiddleCenter;
+        GUI.color = isOver ? mouseoverTextColor : baseTextColor;
+        Widgets.Label(butRect, text);
+
+        Text.Anchor = oriAnchor;
+        GUI.color = oriColor;
+        return Widgets.ButtonInvisible(butRect, doMouseoverSound: doMouseoverSound);
+    }
+
     /// <summary>
     /// 使用默认颜色绘制带有文本和图片的按钮。
     /// </summary>
@@ -150,6 +186,25 @@ public static class OAFrame_Widgets
         return TextButtonImageFitted(butRect: butRect, text: text, butTex: butTex,
                                      baseButColor: Color.white, mouseoverButColor: Color.gray,
                                      baseTextColor: Color.white, mouseoverTextColor: Color.gray,
+                                     doMouseoverSound: doMouseoverSound);
+    }
+
+
+    /// <summary>
+    /// 使用默认颜色绘制带有文本和图片的按钮，可指定图片的缩放模式。
+    /// </summary>
+    /// <param name="butRect">按钮区域</param>
+    /// <param name="text">按钮文本</param>
+    /// <param name="butTex">按钮图片</param>
+    /// <param name="scaleMode">图片缩放模式</param>
+    /// <param name="doMouseoverSound">是否播放悬停音效</param>
+    /// <returns>是否点击</returns>
+    public static bool DefaultTextButton(Rect butRect, string text, Texture2D butTex, ScaleMode scaleMode = ScaleMode.StretchToFill, bool doMouseoverSound = true)
+    {
+        return TextButtonImage(butRect: butRect, text: text, butTex: butTex,
+                                     baseButColor: Color.white, mouseoverButColor: Color.gray,
+                                     baseTextColor: Color.white, mouseoverTextColor: Color.gray,
+                                     scaleMode: scaleMode,
                                      doMouseoverSound: doMouseoverSound);
     }
 

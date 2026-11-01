@@ -8,9 +8,7 @@ namespace OberoniaAurea_Frame;
 /// </summary>
 public class QuestNode_SetQuestForWorldObject : QuestNode
 {
-    /// <summary>
-    /// 世界对象。
-    /// </summary>
+    /// <summary>世界对象。</summary>
     public SlateRef<WorldObject> worldObject;
     /// <inheritdoc/>
     protected override bool TestRunInt(Slate slate)
