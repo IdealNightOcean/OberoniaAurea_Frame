@@ -1,3 +1,4 @@
+using OberoniaAurea_Frame.Utility;
 using RimWorld;
 using RimWorld.QuestGen;
 using System.Collections.Generic;
@@ -148,7 +149,7 @@ public class QuestNode_Root_RefugeeBase : QuestNode
 
         if (!InitQuestParameter())
         {
-            QuestGen_End.End(quest, QuestEndOutcome.Unknown, sendStandardLetter: false, playSound: false);
+            quest.AddEndPartForFailedQuest();
             return;
         }
 
@@ -158,21 +159,17 @@ public class QuestNode_Root_RefugeeBase : QuestNode
         Faction faction = GetOrGenerateFaction();
         if (faction is null || faction.HostileTo(Faction.OfPlayer))
         {
-            QuestGen_End.End(quest, QuestEndOutcome.Unknown, sendStandardLetter: false, playSound: false);
+            quest.AddEndPartForFailedQuest();
             return;
         }
         questParameter.faction = faction;
         slate.Set("map", questParameter.map);
         slate.Set("faction", faction);
-        if (!slate.TryGet(IsMainFactionSlate, out bool _))
-        {
-            slate.Set(IsMainFactionSlate, !faction.temporary);
-        }
+
+        slate.SetIfNone(IsMainFactionSlate, !faction.temporary);
+
         slate.Set("questDurationTicks", questParameter.questDurationTicks);
-        if (questParameter.arrivalDelayTicks > 0)
-        {
-            slate.Set("arrivalDelayTicks", questParameter.arrivalDelayTicks);
-        }
+        slate.Set("arrivalDelayTicks", questParameter.arrivalDelayTicks);
 
         string lodgerArrestedSignal = QuestGenUtility.HardcodedSignalWithQuestID("lodgers.Arrested");
         string lodgerRecruitedSignal = QuestGenUtility.HardcodedSignalWithQuestID("lodgers.Recruited");
@@ -183,7 +180,7 @@ public class QuestNode_Root_RefugeeBase : QuestNode
         List<Pawn> pawns = GeneratePawns(lodgerRecruitedSignal);
         if (pawns.NullOrEmpty())
         {
-            QuestGen_End.End(quest, QuestEndOutcome.Unknown, sendStandardLetter: false, playSound: false);
+            quest.AddEndPartForFailedQuest();
             return;
         }
         questParameter.pawns = pawns;
@@ -193,7 +190,11 @@ public class QuestNode_Root_RefugeeBase : QuestNode
         slate.Set("lodgerCount", pawns.Count);
         slate.Set("lodgersCountMinusOne", pawns.Count - 1);
 
-        quest.ExtraFaction(faction, pawns, ExtraFactionType.MiniFaction, areHelpers: false, [lodgerRecruitedSignal, lodgerBecameMutantSignal]);
+        quest.ExtraFaction(faction: faction,
+                           pawns: pawns,
+                           factionType: ExtraFactionType.MiniFaction,
+                           areHelpers: false,
+                           inSignalsRemovePawn: [lodgerRecruitedSignal, lodgerBecameMutantSignal]);
         quest.SetAllApparelLocked(pawns);
 
         string lodgerArrivalSignal = QuestGenUtility.HardcodedSignalWithQuestID("Lodger_Arrival");
@@ -224,6 +225,9 @@ public class QuestNode_Root_RefugeeBase : QuestNode
 
         SetPawnsLeaveComp(lodgerArrivalSignal, lodgerArrestedOrRecruited);
         SetQuestEndCompCommon(questPart_RefugeeInteractions);
+
+        slate.SetIfNone(UniqueQuestDescSlate, false);
+        slate.SetIfNone(UniqueLeavingLetterSlate, false);
     }
 
     /// <summary>

@@ -68,9 +68,7 @@ public static class OAFrame_QuestUtility
     {
         quest = null;
         if (scriptDef is null)
-        {
             return false;
-        }
 
         slate ??= new Slate();
         try
@@ -100,6 +98,20 @@ public static class OAFrame_QuestUtility
             quest = null;
             return false;
         }
+    }
+
+    /// <summary>
+    /// 为生成失败任务添加默认结束组件，标记任务为失败/结束状态。
+    /// </summary>
+    /// <param name="quest">目标任务实例。</param>
+    /// <param name="setHidden">是否将任务设为隐藏，默认为 true。</param>
+    public static void AddEndPartForFailedQuest(this Quest quest, bool setHidden = true)
+    {
+        quest.hidden = setHidden;
+        QuestGen_End.End(
+            quest: quest,
+            outcome: QuestEndOutcome.Unknown,
+            signalListenMode: QuestPart.SignalListenMode.OngoingOrNotYetAccepted);
     }
 
     /// <summary>
