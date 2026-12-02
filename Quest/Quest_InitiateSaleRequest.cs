@@ -73,7 +73,7 @@ public class QuestPart_InitiateSaleRequest : QuestPart
             {
                 yield return involvedFaction;
             }
-            if (worldObject.Faction is not null)
+            if (worldObject?.Faction is not null)
             {
                 yield return worldObject.Faction;
             }

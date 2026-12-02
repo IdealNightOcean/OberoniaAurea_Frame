@@ -88,7 +88,7 @@ public class QuestPart_InitiateCategoryTradeRequest : QuestPart
             {
                 yield return involvedFaction;
             }
-            if (worldObject.Faction is not null)
+            if (worldObject?.Faction is not null)
             {
                 yield return worldObject.Faction;
             }
