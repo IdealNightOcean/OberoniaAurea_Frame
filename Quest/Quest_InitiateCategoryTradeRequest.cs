@@ -145,9 +145,9 @@ public class QuestPart_InitiateCategoryTradeRequest : QuestPart
             {
                 yield return involvedFaction;
             }
-            if (worldObject.Faction is not null)
+            if (worldObject?.Faction is Faction faction)
             {
-                yield return worldObject.Faction;
+                yield return faction;
             }
         }
     }
@@ -161,7 +161,10 @@ public class QuestPart_InitiateCategoryTradeRequest : QuestPart
             {
                 yield return hyperlink;
             }
-            yield return new Dialog_InfoCard.Hyperlink(requestedCategoryDef);
+            if (requestedCategoryDef is not null)
+            {
+                yield return new Dialog_InfoCard.Hyperlink(requestedCategoryDef);
+            }
         }
     }
 
@@ -169,14 +172,14 @@ public class QuestPart_InitiateCategoryTradeRequest : QuestPart
     public override void Notify_QuestSignalReceived(Signal signal)
     {
         base.Notify_QuestSignalReceived(signal);
-        if (signal.tag == inSignal)
+        if (signal.tag == inSignal && worldObject is { } target && requestedCategoryDef is not null)
         {
-            CategoryTradeRequestComp requestComp = worldObject.GetComponent<CategoryTradeRequestComp>();
+            CategoryTradeRequestComp requestComp = target.GetComponent<CategoryTradeRequestComp>();
             if (requestComp is not null)
             {
                 if (requestComp.ActiveRequest)
                 {
-                    Log.Error("WorldObject " + worldObject.Label + " already has an active category trade request.");
+                    Log.Error("WorldObject " + target.Label + " already has an active category trade request.");
                     return;
                 }
                 requestComp.InitTradeRequest(requestedCategoryDef, requestedCount, requestDuration, requestAllowInsectMeat, requestAllowHumanlikeMeat);
@@ -193,6 +196,8 @@ public class QuestPart_InitiateCategoryTradeRequest : QuestPart
         requestedCategoryDef = null;
         requestedCount = 0;
         requestDuration = 0;
+
+        quest?.RemovePart(this);
     }
 
     /// <inheritdoc/>

@@ -103,6 +103,8 @@ public class QuestPart_DestroyWorldObject : QuestPart
         }
 
         worldObjects = null;
+
+        quest?.RemovePart(this);
     }
 
     /// <inheritdoc/>
@@ -119,7 +121,8 @@ public class QuestPart_DestroyWorldObject : QuestPart
             {
                 foreach (WorldObject worldObject in worldObjects)
                 {
-                    yield return worldObject;
+                    if (worldObject is not null)
+                        yield return worldObject;
                 }
             }
         }

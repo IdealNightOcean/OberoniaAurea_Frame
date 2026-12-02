@@ -17,7 +17,8 @@ public class QuestPart_OARefugeeInteractions : QuestPartActivable
     {
         AssaultColony,
         Leave,
-        BadThought
+        BadThought,
+        None
     }
 
     /// <summary>
@@ -263,7 +264,7 @@ public class QuestPart_OARefugeeInteractions : QuestPartActivable
             AssaultColony(null);
         }
 
-        if (!signal.args.TryGetArg("SUBJECT", out Pawn argPawn) || !pawns.Contains(argPawn))
+        if (!signal.args.TryGetArg("SUBJECT", out Pawn argPawn) || argPawn is null || !pawns.Contains(argPawn))
         {
             return;
         }
@@ -455,13 +456,17 @@ public class QuestPart_OARefugeeInteractions : QuestPartActivable
 
     private void AssaultColony(HistoryEventDef reason)
     {
-        if (faction.HasGoodwill)
+        Faction assaultFaction = faction;
+        if (assaultFaction is null)
+            return;
+
+        if (assaultFaction.HasGoodwill)
         {
-            Faction.OfPlayer.TryAffectGoodwillWith(faction, Faction.OfPlayer.GoodwillToMakeHostile(faction), canSendMessage: true, canSendHostilityLetter: false, reason);
+            Faction.OfPlayer.TryAffectGoodwillWith(assaultFaction, Faction.OfPlayer.GoodwillToMakeHostile(assaultFaction), canSendMessage: true, canSendHostilityLetter: false, reason);
         }
         else
         {
-            faction.SetRelationDirect(Faction.OfPlayer, FactionRelationKind.Hostile, canSendHostilityLetter: false);
+            assaultFaction.SetRelationDirect(Faction.OfPlayer, FactionRelationKind.Hostile, canSendHostilityLetter: false);
         }
         for (int i = 0; i < pawns.Count; i++)
         {
@@ -469,7 +474,7 @@ public class QuestPart_OARefugeeInteractions : QuestPartActivable
         }
         for (int j = 0; j < pawns.Count; j++)
         {
-            pawns[j].SetFaction(faction);
+            pawns[j].SetFaction(assaultFaction);
             if (!pawns[j].Awake())
             {
                 RestUtility.WakeUp(pawns[j]);
@@ -480,12 +485,12 @@ public class QuestPart_OARefugeeInteractions : QuestPartActivable
         {
             Pawn pawn = pawns[k];
             Map mapHeld = pawn.MapHeld;
-            if (!pawn.Dead)
+            if (!pawn.Dead && mapHeld is not null)
             {
                 if (!dictionary.TryGetValue(mapHeld, out Lord mapLord))
                 {
-                    mapLord = dictionary[mapHeld] = LordMaker.MakeNewLord(faction,
-                                                                          new LordJob_AssaultColony(faction,
+                    mapLord = dictionary[mapHeld] = LordMaker.MakeNewLord(assaultFaction,
+                                                                          new LordJob_AssaultColony(assaultFaction,
                                                                                                     canKidnap: true,
                                                                                                     canTimeoutOrFlee: true,
                                                                                                     sappers: false,
@@ -527,6 +532,11 @@ public class QuestPart_OARefugeeInteractions : QuestPartActivable
         if (availableInteractions.NullOrEmpty())
         {
             InitAvailableInteractions();
+        }
+        if (faction is null)
+        {
+            return availableInteractions.Where(interaction => interaction != InteractionResponseType.AssaultColony)
+                                        .RandomElementWithFallback(InteractionResponseType.None);
         }
         return availableInteractions.RandomElementWithFallback(InteractionResponseType.Leave);
     }
@@ -596,6 +606,7 @@ public class QuestPart_OARefugeeInteractions : QuestPartActivable
         Scribe_Values.Look(ref pawnsLeftUnhealthy, nameof(pawnsLeftUnhealthy), 0);
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
+            pawns ??= [];
             pawns.RemoveAll(p => p is null);
         }
     }

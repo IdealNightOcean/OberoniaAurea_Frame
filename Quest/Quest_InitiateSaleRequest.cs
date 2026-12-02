@@ -115,9 +115,9 @@ public class QuestPart_InitiateSaleRequest : QuestPart
             {
                 yield return involvedFaction;
             }
-            if (worldObject.Faction is not null)
+            if (worldObject?.Faction is Faction faction)
             {
-                yield return worldObject.Faction;
+                yield return faction;
             }
         }
     }
@@ -131,7 +131,10 @@ public class QuestPart_InitiateSaleRequest : QuestPart
             {
                 yield return hyperlink;
             }
-            yield return new Dialog_InfoCard.Hyperlink(requestedThingDef);
+            if (requestedThingDef is not null)
+            {
+                yield return new Dialog_InfoCard.Hyperlink(requestedThingDef);
+            }
         }
     }
 
@@ -139,14 +142,14 @@ public class QuestPart_InitiateSaleRequest : QuestPart
     public override void Notify_QuestSignalReceived(Signal signal)
     {
         base.Notify_QuestSignalReceived(signal);
-        if (signal.tag == inSignal)
+        if (signal.tag == inSignal && worldObject is { } target && requestedThingDef is not null)
         {
-            SaleRequestComp requestComp = worldObject.GetComponent<SaleRequestComp>();
+            SaleRequestComp requestComp = target.GetComponent<SaleRequestComp>();
             if (requestComp is not null)
             {
                 if (requestComp.ActiveRequest)
                 {
-                    Log.Error("WorldObject " + worldObject.Label + " already has an active sale request.");
+                    Log.Error("WorldObject " + target.Label + " already has an active sale request.");
                     return;
                 }
                 requestComp.InitSaleRequest(requestedThingDef, requestedCount, requestedDuration);
@@ -164,6 +167,8 @@ public class QuestPart_InitiateSaleRequest : QuestPart
         requestedThingDef = null;
         requestedCount = 0;
         requestedDuration = 0;
+
+        quest?.RemovePart(this);
     }
 
     /// <inheritdoc/>

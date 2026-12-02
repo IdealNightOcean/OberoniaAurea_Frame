@@ -275,10 +275,8 @@ public class QuestPart_ChoiceLetter : QuestPart
     /// <inheritdoc/>
     public override void Notify_QuestSignalReceived(Signal signal)
     {
-        if (signal.tag != InSignal)
-        {
+        if (signal.tag != InSignal || LetterDef is null)
             return;
-        }
 
         LookTargets sourceTargets = null;
         if (LookTargets.IsValid())

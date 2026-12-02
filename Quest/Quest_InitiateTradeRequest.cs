@@ -100,7 +100,7 @@ public class QuestPart_InitiateTradeRequest : QuestPart
         base.Cleanup();
         if (!keepAfterQuestEnds)
         {
-            TradeRequestComp component = worldObject.GetComponent<TradeRequestComp>();
+            TradeRequestComp component = worldObject?.GetComponent<TradeRequestComp>();
             if (component is not null && component.ActiveRequest)
             {
                 component.Disable();
@@ -109,6 +109,8 @@ public class QuestPart_InitiateTradeRequest : QuestPart
         inSignal = null;
         requestedCount = 0;
         requestDuration = 0;
+
+        quest?.RemovePart(this);
     }
 
     /// <inheritdoc/>
@@ -148,9 +150,9 @@ public class QuestPart_InitiateTradeRequest : QuestPart
             {
                 yield return involvedFaction;
             }
-            if (worldObject?.Faction is not null)
+            if (worldObject?.Faction is Faction faction)
             {
-                yield return worldObject.Faction;
+                yield return faction;
             }
         }
     }
@@ -164,7 +166,10 @@ public class QuestPart_InitiateTradeRequest : QuestPart
             {
                 yield return hyperlink;
             }
-            yield return new Dialog_InfoCard.Hyperlink(requestedThingDef);
+            if (requestedThingDef is not null)
+            {
+                yield return new Dialog_InfoCard.Hyperlink(requestedThingDef);
+            }
         }
     }
 
@@ -172,14 +177,14 @@ public class QuestPart_InitiateTradeRequest : QuestPart
     public override void Notify_QuestSignalReceived(Signal signal)
     {
         base.Notify_QuestSignalReceived(signal);
-        if (signal.tag == inSignal)
+        if (signal.tag == inSignal && worldObject is { } target && requestedThingDef is not null)
         {
-            TradeRequestComp component = worldObject.GetComponent<TradeRequestComp>();
+            TradeRequestComp component = target.GetComponent<TradeRequestComp>();
             if (component is not null)
             {
                 if (component.ActiveRequest)
                 {
-                    Log.Error("WorldObject " + worldObject.Label + " already has an active trade request.");
+                    Log.Error("WorldObject " + target.Label + " already has an active trade request.");
                     return;
                 }
                 component.requestThingDef = requestedThingDef;

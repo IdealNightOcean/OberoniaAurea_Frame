@@ -183,7 +183,6 @@ public class QuestPart_FireIncident : QuestPart
     protected MapParent mapParent;
 
 
-
     /// <inheritdoc/>
     public override IEnumerable<GlobalTargetInfo> QuestLookTargets
     {
@@ -203,7 +202,7 @@ public class QuestPart_FireIncident : QuestPart
     /// <inheritdoc/>
     public override void Notify_QuestSignalReceived(Signal signal)
     {
-        if (signal.tag != inSignal || incidentParms is null)
+        if (signal.tag != inSignal || incident is null || incidentParms is null)
         {
             return;
         }
@@ -304,20 +303,22 @@ public class QuestPart_FireIncident : QuestPart
         minPoints = -1f;
         maxPoints = 99999f;
         mapParent = null;
+
+        quest?.RemovePart(this);
     }
 
     /// <inheritdoc/>
     public override void ExposeData()
     {
         base.ExposeData();
-        Scribe_Values.Look(ref inSignal, "inSignal");
-        Scribe_Defs.Look(ref incident, "incident");
-        Scribe_Deep.Look(ref incidentParms, "incidentParms");
-        Scribe_Values.Look(ref currentPointsFactor, "currentPointsFactor", 1f);
-        Scribe_Values.Look(ref minPoints, "minPoints", -1f);
-        Scribe_Values.Look(ref maxPoints, "maxPoints", 99999f);
-        Scribe_Values.Look(ref worldIncident, "worldIncident", defaultValue: false);
-        Scribe_References.Look(ref mapParent, "mapParent");
+        Scribe_Values.Look(ref inSignal, nameof(inSignal));
+        Scribe_Defs.Look(ref incident, nameof(incident));
+        Scribe_Deep.Look(ref incidentParms, nameof(incidentParms));
+        Scribe_Values.Look(ref currentPointsFactor, nameof(currentPointsFactor), 1f);
+        Scribe_Values.Look(ref minPoints, nameof(minPoints), -1f);
+        Scribe_Values.Look(ref maxPoints, nameof(maxPoints), 99999f);
+        Scribe_Values.Look(ref worldIncident, nameof(worldIncident), defaultValue: false);
+        Scribe_References.Look(ref mapParent, nameof(mapParent));
     }
 
     /// <inheritdoc/>

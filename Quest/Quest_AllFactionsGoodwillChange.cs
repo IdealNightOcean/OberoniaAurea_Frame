@@ -134,6 +134,8 @@ public class QuestPart_AllFactionsGoodwillChange : QuestPart
         inSignal = null;
         historyEvent = null;
         goodwillChange = 0;
+
+        quest?.RemovePart(this);
     }
 
     /// <summary>

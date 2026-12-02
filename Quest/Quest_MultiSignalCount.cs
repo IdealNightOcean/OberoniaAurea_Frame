@@ -93,6 +93,8 @@ public class QuestPart_MultiSignalCount : QuestPart
         base.Cleanup();
         inSignal = null;
         outSignalAchieved = null;
+
+        quest?.RemovePart(this);
     }
 
     /// <inheritdoc/>
